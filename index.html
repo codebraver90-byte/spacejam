@@ -1,0 +1,1778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09051c">
+<title>SPACE JAM — Enter the Game</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js"
+  }
+}
+</script>
+
+<style>
+:root {
+  --bg:#09051c;
+  --purple:#702eff;
+  --pink:#ff3fa4;
+  --orange:#ff9e37;
+  --white:#fff;
+  --muted:#aaa3c5;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  background:var(--bg);
+  color:white;
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+}
+
+a { color:inherit;text-decoration:none; }
+button { font:inherit;cursor:pointer; }
+
+::selection {
+  background:var(--pink);
+  color:white;
+}
+
+/* LOADER */
+
+.loader {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:#09051c;
+  display:grid;
+  place-items:center;
+  transition:opacity .8s,visibility .8s;
+}
+
+.loader.done {
+  opacity:0;
+  visibility:hidden;
+}
+
+.loader-inner { text-align:center; }
+
+.loader-ball {
+  font-size:65px;
+  display:block;
+  animation:loaderBounce .6s infinite alternate;
+}
+
+.loader h2 {
+  font-family:Anton;
+  letter-spacing:4px;
+  margin-top:20px;
+}
+
+.loader-bar {
+  width:160px;
+  height:3px;
+  background:#ffffff20;
+  margin:20px auto;
+  overflow:hidden;
+}
+
+.loader-bar::after {
+  content:"";
+  display:block;
+  height:100%;
+  background:var(--orange);
+  animation:load 1.5s forwards;
+}
+
+@keyframes load {
+  from {width:0}
+  to {width:100%}
+}
+
+@keyframes loaderBounce {
+  to {transform:translateY(-18px) rotate(20deg)}
+}
+
+/* CURSOR */
+
+.cursor {
+  position:fixed;
+  width:35px;
+  height:35px;
+  border:1px solid var(--orange);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s;
+}
+
+.cursor-dot {
+  position:fixed;
+  width:5px;
+  height:5px;
+  background:var(--orange);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:999;
+  transform:translate(-50%,-50%);
+}
+
+body:has(a:hover) .cursor,
+body:has(button:hover) .cursor {
+  width:55px;
+  height:55px;
+  background:#ff9e3720;
+}
+
+/* STAR BACKGROUND */
+
+#universe {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* NAVIGATION */
+
+header {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  padding:24px 7%;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  transition:.3s;
+}
+
+header.scrolled {
+  background:#09051ce8;
+  backdrop-filter:blur(18px);
+  padding-top:16px;
+  padding-bottom:16px;
+  border-bottom:1px solid #ffffff16;
+}
+
+.logo {
+  font-family:Anton;
+  font-size:28px;
+  letter-spacing:2px;
+}
+
+.logo span { color:var(--orange); }
+
+nav {
+  display:flex;
+  align-items:center;
+  gap:35px;
+}
+
+nav a {
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  transition:.3s;
+}
+
+nav a:hover { color:var(--pink); }
+
+.nav-cta {
+  padding:13px 23px;
+  border-radius:30px;
+  background:var(--orange);
+  color:#180c2c;
+}
+
+.menu {
+  display:none;
+  color:white;
+  background:none;
+  border:0;
+  font-size:28px;
+}
+
+/* HERO */
+
+.hero {
+  min-height:100vh;
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  padding:130px 8% 90px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 75% 50%,#4b1b9d65,transparent 48%),
+    linear-gradient(120deg,#09051c,#171035 60%,#09051c);
+}
+
+.hero::after {
+  content:"";
+  position:absolute;
+  width:650px;
+  height:650px;
+  border-radius:50%;
+  right:3%;
+  top:50%;
+  transform:translateY(-50%);
+  background:radial-gradient(circle,#9c35ff28,transparent 68%);
+  pointer-events:none;
+}
+
+.hero-content {
+  max-width:700px;
+  position:relative;
+  z-index:4;
+}
+
+.eyebrow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--orange);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:5px;
+  margin-bottom:30px;
+}
+
+.eyebrow::before {
+  content:"";
+  width:35px;
+  height:2px;
+  background:var(--orange);
+}
+
+.hero h1 {
+  font-family:Anton;
+  font-size:clamp(90px,15vw,190px);
+  line-height:.79;
+  letter-spacing:-3px;
+}
+
+.hero h1 span { display:block; }
+
+.hero h1 .space {
+  background:linear-gradient(90deg,#fff,#c5a5ff);
+  color:transparent;
+  background-clip:text;
+}
+
+.hero h1 .jam {
+  color:var(--orange);
+  text-shadow:7px 8px 0 #e43b9a;
+}
+
+.hero-desc {
+  color:var(--muted);
+  line-height:1.9;
+  max-width:420px;
+  font-size:14px;
+  margin-top:35px;
+}
+
+.hero-buttons {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:35px;
+}
+
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:17px 28px;
+  border-radius:40px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  transition:.3s;
+  border:1px solid transparent;
+}
+
+.btn-primary {
+  background:var(--orange);
+  color:#180c2c;
+  box-shadow:0 0 30px #ff9e3740;
+}
+
+.btn-primary:hover {
+  transform:translateY(-5px);
+  box-shadow:0 10px 40px #ff9e3770;
+}
+
+.btn-outline {
+  border-color:#ffffff50;
+}
+
+.btn-outline:hover {
+  background:white;
+  color:#100824;
+}
+
+.hero-note {
+  margin-top:60px;
+  display:flex;
+  gap:35px;
+  color:#aaa3c5;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.hero-note strong {
+  display:block;
+  color:white;
+  font-family:Anton;
+  font-size:24px;
+  letter-spacing:1px;
+}
+
+/* 3D BALL */
+
+#ball-container {
+  position:absolute;
+  z-index:2;
+  width:55%;
+  height:90%;
+  right:-2%;
+  top:5%;
+  cursor:grab;
+}
+
+#ball-container:active { cursor:grabbing; }
+
+#ball-container canvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.ball-caption {
+  position:absolute;
+  bottom:15%;
+  right:8%;
+  z-index:3;
+  padding:17px 25px;
+  background:#ffffff12;
+  backdrop-filter:blur(15px);
+  border:1px solid #ffffff30;
+  border-radius:15px;
+  transform:rotate(-5deg);
+}
+
+.ball-caption strong {
+  display:block;
+  font-family:Anton;
+  font-size:25px;
+  color:var(--orange);
+}
+
+.ball-caption small {
+  font-size:9px;
+  letter-spacing:2px;
+  color:var(--muted);
+}
+
+/* MARQUEE */
+
+.marquee {
+  position:relative;
+  z-index:2;
+  background:var(--orange);
+  color:#160c29;
+  padding:18px 0;
+  transform:rotate(-1deg) scale(1.02);
+  overflow:hidden;
+}
+
+.marquee-track {
+  display:flex;
+  width:max-content;
+  animation:marquee 25s linear infinite;
+}
+
+.marquee span {
+  font-family:Anton;
+  font-size:26px;
+  padding:0 30px;
+  letter-spacing:3px;
+}
+
+@keyframes marquee {
+  to {transform:translateX(-50%)}
+}
+
+/* GENERAL */
+
+section:not(.hero) {
+  position:relative;
+  z-index:1;
+  padding:115px 8%;
+}
+
+.label {
+  color:var(--pink);
+  font-size:10px;
+  letter-spacing:5px;
+  font-weight:900;
+  margin-bottom:20px;
+}
+
+.title {
+  font-family:Anton;
+  font-size:clamp(48px,7vw,90px);
+  line-height:.94;
+  text-transform:uppercase;
+}
+
+.title span { color:var(--orange); }
+
+.description {
+  color:var(--muted);
+  max-width:490px;
+  line-height:1.9;
+  font-size:14px;
+  margin-top:25px;
+}
+
+/* STORY */
+
+.story {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:80px;
+}
+
+.story-art {
+  height:490px;
+  position:relative;
+  border-radius:25px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at center,#a43eff75,transparent 45%),
+    linear-gradient(135deg,#21104b,#4b1b83,#100824);
+  border:1px solid #ffffff20;
+}
+
+.story-art::before {
+  content:"1996";
+  position:absolute;
+  font-family:Anton;
+  font-size:190px;
+  color:#ffffff0a;
+}
+
+.story-art .ball-emoji {
+  font-size:170px;
+  z-index:2;
+  filter:drop-shadow(0 20px 30px #0008);
+  animation:float 4s ease-in-out infinite;
+}
+
+.story-stamp {
+  position:absolute;
+  bottom:25px;
+  left:25px;
+  font-family:Anton;
+  letter-spacing:2px;
+  font-size:23px;
+}
+
+.story-circle {
+  position:absolute;
+  width:270px;
+  height:270px;
+  border:1px solid #ffffff45;
+  border-radius:50%;
+  animation:spin 15s linear infinite;
+}
+
+@keyframes spin {to {transform:rotate(360deg)}}
+@keyframes float {
+  50% {transform:translateY(-25px) rotate(10deg)}
+}
+
+/* CHARACTERS */
+
+.characters {
+  background:linear-gradient(180deg,#100824,#1b103d,#100824);
+}
+
+.heading-center {
+  text-align:center;
+  margin-bottom:60px;
+}
+
+.heading-center .description {
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.character-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+}
+
+.character {
+  position:relative;
+  height:390px;
+  border-radius:22px;
+  overflow:hidden;
+  padding:25px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  border:1px solid #ffffff20;
+  transition:.4s;
+  cursor:pointer;
+}
+
+.character:hover {
+  transform:translateY(-12px);
+  border-color:var(--orange);
+}
+
+.character:nth-child(1) {
+  background:linear-gradient(145deg,#4427ad,#140c30);
+}
+.character:nth-child(2) {
+  background:linear-gradient(145deg,#a33192,#230e3b);
+}
+.character:nth-child(3) {
+  background:linear-gradient(145deg,#b76a32,#28132d);
+}
+.character:nth-child(4) {
+  background:linear-gradient(145deg,#226ab2,#11132e);
+}
+
+.character-number {
+  position:absolute;
+  top:10px;
+  right:20px;
+  font-family:Anton;
+  font-size:100px;
+  color:#ffffff13;
+}
+
+.character-art {
+  position:absolute;
+  top:35px;
+  left:0;
+  right:0;
+  text-align:center;
+  font-size:105px;
+  filter:drop-shadow(0 15px 20px #0007);
+  transition:.5s;
+}
+
+.character:hover .character-art {
+  transform:scale(1.25) rotate(-10deg);
+}
+
+.character-tag {
+  font-size:9px;
+  color:var(--orange);
+  letter-spacing:3px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.character h3 {
+  font-family:Anton;
+  font-size:30px;
+}
+
+.character p {
+  font-size:11px;
+  color:#ffffffad;
+  line-height:1.7;
+  margin-top:10px;
+}
+
+.character-more {
+  font-size:10px;
+  font-weight:900;
+  margin-top:17px;
+  letter-spacing:2px;
+  color:var(--orange);
+}
+
+/* CHARACTER MODAL */
+
+.character-modal {
+  position:fixed;
+  inset:0;
+  z-index:300;
+  display:none;
+  place-items:center;
+  background:#05020edc;
+  backdrop-filter:blur(12px);
+  padding:20px;
+}
+
+.character-modal.active {display:grid;}
+
+.character-modal-content {
+  width:min(450px,100%);
+  background:#1a1038;
+  border:1px solid #ffffff30;
+  border-radius:25px;
+  padding:45px 30px;
+  text-align:center;
+  position:relative;
+  animation:pop .3s ease;
+}
+
+@keyframes pop {
+  from {opacity:0;transform:scale(.85)}
+  to {opacity:1;transform:scale(1)}
+}
+
+.modal-art {font-size:95px;}
+
+.character-modal h3 {
+  font-family:Anton;
+  font-size:40px;
+  margin:15px 0;
+}
+
+.character-modal p {
+  color:var(--muted);
+  line-height:1.8;
+  font-size:13px;
+}
+
+.close {
+  position:absolute;
+  right:20px;
+  top:15px;
+  color:white;
+  background:none;
+  border:0;
+  font-size:28px;
+}
+
+/* COSMIC EXPERIENCE */
+
+.experience {
+  text-align:center;
+  background:radial-gradient(ellipse at center,#4a1b8955,transparent 65%);
+}
+
+.experience .title {
+  max-width:850px;
+  margin:auto;
+}
+
+.experience .description {
+  margin:25px auto;
+}
+
+.experience-box {
+  position:relative;
+  height:430px;
+  max-width:1000px;
+  margin:55px auto 0;
+  border-radius:25px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffff30;
+  background:
+    linear-gradient(#0c062a66,#0c062aaa),
+    url("https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1600&q=85") center/cover;
+}
+
+.play {
+  width:90px;
+  height:90px;
+  border:0;
+  border-radius:50%;
+  background:var(--orange);
+  color:#160c29;
+  font-size:28px;
+  box-shadow:0 0 50px #ff9e3760;
+  transition:.3s;
+}
+
+.play:hover {transform:scale(1.15);}
+
+.experience-box p {
+  position:absolute;
+  bottom:30px;
+  font-family:Anton;
+  letter-spacing:4px;
+  font-size:23px;
+}
+
+/* TRAILER */
+
+.trailer-modal {
+  position:fixed;
+  inset:0;
+  z-index:400;
+  background:#05020eee;
+  display:none;
+  place-items:center;
+  padding:20px;
+}
+
+.trailer-modal.active {display:grid;}
+
+.trailer-content {
+  width:min(850px,100%);
+  background:#17102e;
+  border:1px solid #ffffff30;
+  border-radius:20px;
+  padding:25px;
+  position:relative;
+  text-align:center;
+}
+
+.trailer-screen {
+  width:100%;
+  aspect-ratio:16/9;
+  background:
+    radial-gradient(circle,#5724a5,#100824);
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+.trailer-screen h2 {
+  font-family:Anton;
+  font-size:clamp(35px,7vw,70px);
+}
+
+.trailer-content p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+/* GALLERY */
+
+.gallery-grid {
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  grid-template-rows:220px 220px;
+  gap:15px;
+  margin-top:45px;
+}
+
+.gallery-item {
+  position:relative;
+  border-radius:18px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  transition:.4s;
+  cursor:pointer;
+}
+
+.gallery-item:first-child {grid-row:span 2;}
+
+.gallery-item:hover {transform:scale(.98);}
+
+.gallery-item span {
+  font-family:Anton;
+  font-size:clamp(25px,4vw,50px);
+  letter-spacing:2px;
+  text-align:center;
+  z-index:1;
+  text-shadow:0 5px 20px #0008;
+}
+
+.gallery-item:nth-child(1) {
+  background:radial-gradient(circle,#9e39e8,#271052);
+}
+.gallery-item:nth-child(2) {
+  background:linear-gradient(135deg,#f17c32,#8c285c);
+}
+.gallery-item:nth-child(3) {
+  background:linear-gradient(135deg,#3022a3,#17102e);
+}
+.gallery-item:nth-child(4) {
+  background:linear-gradient(135deg,#e53f94,#42166e);
+}
+.gallery-item:nth-child(5) {
+  background:linear-gradient(135deg,#1b76b8,#24104f);
+}
+
+/* FINAL CTA */
+
+.final-cta {
+  text-align:center;
+  background:radial-gradient(ellipse at center,#6724a955,transparent 65%);
+}
+
+.final-cta h2 {
+  font-family:Anton;
+  font-size:clamp(80px,13vw,155px);
+  line-height:.85;
+}
+
+.final-cta h2 span {color:var(--orange);}
+
+.final-cta p {
+  color:var(--muted);
+  margin:30px auto;
+  line-height:1.8;
+}
+
+/* FOOTER */
+
+footer {
+  position:relative;
+  z-index:1;
+  padding:40px 8%;
+  border-top:1px solid #ffffff20;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.footer-logo {
+  font-family:Anton;
+  font-size:27px;
+}
+
+.footer-logo span {color:var(--orange);}
+
+footer p {
+  color:#9189a9;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+/* SOUND BUTTON */
+
+.sound-button {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  z-index:150;
+  width:48px;
+  height:48px;
+  border:1px solid #ffffff40;
+  background:#20133e;
+  color:white;
+  border-radius:50%;
+  font-size:18px;
+}
+
+/* REVEAL */
+
+.reveal {
+  opacity:0;
+  transform:translateY(40px);
+  transition:opacity .8s,transform .8s;
+}
+
+.reveal.visible {
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* MOBILE */
+
+@media(max-width:950px) {
+  .hero-content {max-width:600px;}
+  #ball-container {right:-15%;width:65%;}
+  .story {gap:40px;}
+  .character-grid {grid-template-columns:repeat(2,1fr);}
+}
+
+@media(max-width:650px) {
+  header {padding:18px 6%;}
+  .menu {display:block;position:relative;z-index:102;}
+
+  nav {
+    display:none;
+    position:absolute;
+    inset:0;
+    height:100vh;
+    background:#09051c;
+    flex-direction:column;
+    justify-content:center;
+    gap:35px;
+  }
+
+  nav.active {display:flex;}
+  nav a {font-size:18px;}
+
+  .hero {
+    padding:150px 6% 80px;
+    min-height:100svh;
+  }
+
+  .hero h1 {font-size:clamp(85px,19vw,130px);}
+  .hero-desc {max-width:340px;}
+  #ball-container {
+    width:100%;
+    height:60%;
+    right:-40%;
+    top:35%;
+    opacity:.35;
+  }
+
+  .ball-caption {display:none;}
+  .hero-note {gap:20px;}
+
+  section:not(.hero) {padding:85px 6%;}
+
+  .story {grid-template-columns:1fr;gap:45px;}
+  .story-art {height:340px;}
+  .story-art .ball-emoji {font-size:130px;}
+
+  .character-grid {gap:12px;}
+  .character {height:310px;padding:16px;}
+  .character-art {font-size:75px;top:35px;}
+  .character h3 {font-size:23px;}
+
+  .experience-box {height:260px;}
+
+  .gallery-grid {
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:180px 180px 180px;
+  }
+
+  .gallery-item:first-child {grid-row:span 2;}
+
+  footer {justify-content:center;text-align:center;}
+  .cursor,.cursor-dot {display:none;}
+}
+
+@media(max-width:390px) {
+  .character {height:280px;}
+  .character h3 {font-size:19px;}
+  .character-art {font-size:65px;}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+  .reveal {opacity:1;transform:none;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-inner">
+    <span class="loader-ball">🏀</span>
+    <h2>ENTERING THE JAM</h2>
+    <div class="loader-bar"></div>
+  </div>
+</div>
+
+<canvas id="universe"></canvas>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<header id="header">
+  <a class="logo" href="#home">SPACE<span>JAM.</span></a>
+
+  <nav id="nav">
+    <a href="#home">Home</a>
+    <a href="#story">The Story</a>
+    <a href="#characters">The Team</a>
+    <a href="#experience">Experience</a>
+    <a href="#gallery">Universe</a>
+    <a href="#experience" class="nav-cta">Enter the Jam ↗</a>
+  </nav>
+
+  <button class="menu" id="menu" aria-label="Toggle menu"
+    aria-expanded="false">☰</button>
+</header>
+
+<main>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <div class="hero-content">
+
+    <div class="eyebrow">THE LEGEND RETURNS</div>
+
+    <h1>
+      <span class="space">SPACE</span>
+      <span class="jam">JAM.</span>
+    </h1>
+
+    <p class="hero-desc">
+      One galaxy. One legendary team. One impossible game.
+      Get ready to experience basketball like never before.
+      The universe is your playground.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#story" class="btn btn-primary">
+        Discover the story ↗
+      </a>
+
+      <a href="#experience" class="btn btn-outline">
+        ▶ Explore the universe
+      </a>
+    </div>
+
+    <div class="hero-note">
+      <div>
+        <strong>01</strong>
+        THE LEGEND
+      </div>
+      <div>
+        <strong>∞</strong>
+        THE POSSIBILITIES
+      </div>
+      <div>
+        <strong>100%</strong>
+        JAM ENERGY
+      </div>
+    </div>
+
+  </div>
+
+  <div id="ball-container"></div>
+
+  <div class="ball-caption">
+    <strong>GAME ON!</strong>
+    <small>THE GALAXY IS WATCHING</small>
+  </div>
+
+</section>
+
+<!-- MARQUEE -->
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>IT'S GAME TIME ✦ WELCOME TO THE JAM ✦ NO RULES. JUST HOOPS. ✦</span>
+    <span>IT'S GAME TIME ✦ WELCOME TO THE JAM ✦ NO RULES. JUST HOOPS. ✦</span>
+  </div>
+</div>
+
+<!-- STORY -->
+
+<section class="story" id="story">
+
+  <div class="story-art reveal">
+    <div class="story-circle"></div>
+    <div class="ball-emoji">🏀</div>
+    <div class="story-stamp">ONE GAME. ONE GALAXY.</div>
+  </div>
+
+  <div class="reveal">
+    <div class="label">01 / THE LEGEND</div>
+
+    <h2 class="title">
+      THE GAME<br>
+      CHANGED <span>EVERYTHING.</span>
+    </h2>
+
+    <p class="description">
+      When the worlds of basketball and animation collide,
+      an extraordinary adventure begins.
+
+      A legendary challenge. An unforgettable team.
+      A game that will take you beyond the limits of
+      imagination.
+    </p>
+
+    <a href="#characters" class="btn btn-primary"
+       style="margin-top:30px">
+      Meet the team ↗
+    </a>
+  </div>
+
+</section>
+
+<!-- CHARACTERS -->
+
+<section class="characters" id="characters">
+
+  <div class="heading-center reveal">
+    <div class="label">02 / THE ALL-STARS</div>
+
+    <h2 class="title">
+      MEET YOUR <span>TEAM.</span>
+    </h2>
+
+    <p class="description">
+      Four personalities. One extraordinary adventure.
+      Click on a character to discover more.
+    </p>
+  </div>
+
+  <div class="character-grid">
+
+    <article class="character reveal"
+      data-name="THE SUPERSTAR"
+      data-icon="🏀"
+      data-description="The superstar brings the energy, the confidence and the game-changing moves. When the pressure is on, legends rise.">
+
+      <span class="character-number">01</span>
+      <div class="character-art">🏀</div>
+      <div class="character-tag">THE LEGEND</div>
+      <h3>The Superstar</h3>
+      <p>The ultimate player. Always ready for the big moment.</p>
+      <span class="character-more">DISCOVER MORE ↗</span>
+
+    </article>
+
+    <article class="character reveal"
+      data-name="THE CAPTAIN"
+      data-icon="🐰"
+      data-description="A fearless leader with endless confidence, clever moves and a personality bigger than the court.">
+
+      <span class="character-number">02</span>
+      <div class="character-art">🐰</div>
+      <div class="character-tag">THE LEADER</div>
+      <h3>The Captain</h3>
+      <p>Big personality. Bigger game. Always in control.</p>
+      <span class="character-more">DISCOVER MORE ↗</span>
+
+    </article>
+
+    <article class="character reveal"
+      data-name="THE WILDCARD"
+      data-icon="🥕"
+      data-description="Unexpected ideas, surprising moves and a sense of humor that keeps the whole team entertained.">
+
+      <span class="character-number">03</span>
+      <div class="character-art">🥕</div>
+      <div class="character-tag">THE WILDCARD</div>
+      <h3>The Wildcard</h3>
+      <p>Unexpected moves. Unpredictable energy.</p>
+      <span class="character-more">DISCOVER MORE ↗</span>
+
+    </article>
+
+    <article class="character reveal"
+      data-name="THE DREAM TEAM"
+      data-icon="⭐"
+      data-description="Different personalities and different talents come together to create one unforgettable team.">
+
+      <span class="character-number">04</span>
+      <div class="character-art">⭐</div>
+      <div class="character-tag">THE TEAM</div>
+      <h3>The Dream Team</h3>
+      <p>Different talents. One impossible mission.</p>
+      <span class="character-more">DISCOVER MORE ↗</span>
+
+    </article>
+
+  </div>
+
+</section>
+
+<!-- CHARACTER POPUP -->
+
+<div class="character-modal" id="characterModal">
+  <div class="character-modal-content">
+    <button class="close" id="closeCharacter">×</button>
+    <div class="modal-art" id="modalArt">🏀</div>
+    <h3 id="modalName">THE SUPERSTAR</h3>
+    <p id="modalDescription"></p>
+    <button class="btn btn-primary" id="modalDone"
+      style="margin-top:25px">LET'S JAM!</button>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+
+<section class="experience" id="experience">
+
+  <div class="label">03 / THE EXPERIENCE</div>
+
+  <h2 class="title reveal">
+    THIS IS BIGGER THAN <span>BASKETBALL.</span>
+  </h2>
+
+  <p class="description reveal">
+    Enter a universe where imagination has no limits
+    and every shot can make history.
+  </p>
+
+  <div class="experience-box reveal">
+    <button class="play" id="playTrailer"
+      aria-label="Open trailer popup">▶</button>
+    <p>WELCOME TO THE JAM</p>
+  </div>
+
+</section>
+
+<!-- TRAILER POPUP -->
+
+<div class="trailer-modal" id="trailerModal">
+  <div class="trailer-content">
+    <button class="close" id="closeTrailer">×</button>
+
+    <div class="trailer-screen">
+      <h2>SPACE JAM.</h2>
+    </div>
+
+    <h3 style="font-family:Anton;margin-bottom:12px">
+      THE SHOW IS ABOUT TO BEGIN.
+    </h3>
+
+    <p>
+      Your cinematic trailer area is ready.
+      Add your authorized trailer embed URL in the
+      TRAILER_URL setting in the JavaScript to display it here.
+    </p>
+  </div>
+</div>
+
+<!-- GALLERY -->
+
+<section id="gallery">
+
+  <div class="label">04 / BEYOND THE COURT</div>
+
+  <h2 class="title reveal">
+    EXPLORE THE <span>UNIVERSE.</span>
+  </h2>
+
+  <p class="description reveal">
+    A world of color, energy, imagination and
+    out-of-this-world basketball.
+  </p>
+
+  <div class="gallery-grid reveal">
+    <div class="gallery-item"><span>THE JAM<br>UNIVERSE</span></div>
+    <div class="gallery-item"><span>THE<br>COURT</span></div>
+    <div class="gallery-item"><span>THE<br>ENERGY</span></div>
+    <div class="gallery-item"><span>THE<br>LEGENDS</span></div>
+    <div class="gallery-item"><span>THE<br>ADVENTURE</span></div>
+  </div>
+
+</section>
+
+<!-- FINAL CTA -->
+
+<section class="final-cta">
+
+  <div class="label">THE COURT IS YOURS</div>
+
+  <h2 class="reveal">
+    READY TO<br>
+    <span>JAM?</span>
+  </h2>
+
+  <p class="reveal">
+    The greatest game in the universe is waiting.
+    Are you ready to enter the legend?
+  </p>
+
+  <a href="#home" class="btn btn-primary">
+    BACK TO THE TOP ↑
+  </a>
+
+</section>
+
+</main>
+
+<footer>
+  <div class="footer-logo">SPACE<span>JAM.</span></div>
+  <p>A GALAXY OF FUN. A LEGEND OF ITS OWN.</p>
+  <p>© 2026 — FAN-MADE DESIGN CONCEPT</p>
+</footer>
+
+<button class="sound-button" id="soundButton"
+  aria-label="Toggle sound">♪</button>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+/* LOADER */
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('done');
+  }, 1500);
+});
+
+/* THREE.JS BASKETBALL */
+
+const container = document.getElementById('ball-container');
+
+try {
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(
+    40,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+  );
+
+  camera.position.z = 5;
+
+  const renderer = new THREE.WebGLRenderer({
+    alpha:true,
+    antialias:true
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(container.clientWidth,container.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  container.appendChild(renderer.domElement);
+
+  // CREATE BASKETBALL TEXTURE
+
+  const textureCanvas = document.createElement('canvas');
+  textureCanvas.width = 1024;
+  textureCanvas.height = 512;
+
+  const ctx = textureCanvas.getContext('2d');
+
+  const gradient = ctx.createLinearGradient(0,0,1024,512);
+  gradient.addColorStop(0,'#ffb04b');
+  gradient.addColorStop(.5,'#ed6723');
+  gradient.addColorStop(1,'#a83217');
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,1024,512);
+
+  ctx.strokeStyle = '#542319';
+  ctx.lineWidth = 12;
+
+  // Longitude lines
+  ctx.beginPath();
+  ctx.ellipse(512,256,180,255,0,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(512,256,390,255,0,0,Math.PI*2);
+  ctx.stroke();
+
+  // Horizontal line
+  ctx.beginPath();
+  ctx.moveTo(0,256);
+  ctx.lineTo(1024,256);
+  ctx.stroke();
+
+  // Additional curved seams
+  ctx.beginPath();
+  ctx.moveTo(512,0);
+  ctx.bezierCurveTo(300,130,300,380,512,512);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(512,0);
+  ctx.bezierCurveTo(720,130,720,380,512,512);
+  ctx.stroke();
+
+  const texture = new THREE.CanvasTexture(textureCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const geometry = new THREE.SphereGeometry(1.35,96,96);
+
+  const material = new THREE.MeshStandardMaterial({
+    map:texture,
+    roughness:.48,
+    metalness:.04
+  });
+
+  const basketball = new THREE.Mesh(geometry,material);
+  scene.add(basketball);
+
+  // LIGHTING
+
+  const ambient = new THREE.AmbientLight(0xffffff,1.5);
+  scene.add(ambient);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff,3);
+  keyLight.position.set(3,4,5);
+  scene.add(keyLight);
+
+  const purpleLight = new THREE.PointLight(0x8833ff,25,10);
+  purpleLight.position.set(-3,1,2);
+  scene.add(purpleLight);
+
+  const orangeLight = new THREE.PointLight(0xff8833,15,10);
+  orangeLight.position.set(2,-3,2);
+  scene.add(orangeLight);
+
+  // ORBIT
+
+  const orbitGeometry = new THREE.TorusGeometry(1.9,.008,8,150);
+
+  const orbitMaterial = new THREE.MeshBasicMaterial({
+    color:0x9c5cff,
+    transparent:true,
+    opacity:.65
+  });
+
+  const orbit = new THREE.Mesh(orbitGeometry,orbitMaterial);
+  orbit.rotation.x = 1.2;
+  orbit.rotation.y = -.4;
+  scene.add(orbit);
+
+  // STARS AROUND BALL
+
+  const starGeometry = new THREE.BufferGeometry();
+  const positions = [];
+
+  for(let i=0;i<450;i++) {
+    positions.push(
+      (Math.random()-.5)*9,
+      (Math.random()-.5)*9,
+      (Math.random()-.5)*5-2
+    );
+  }
+
+  starGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions,3)
+  );
+
+  const starMaterial = new THREE.PointsMaterial({
+    color:0xffffff,
+    size:.025,
+    transparent:true,
+    opacity:.7
+  });
+
+  const stars = new THREE.Points(starGeometry,starMaterial);
+  scene.add(stars);
+
+  // MOUSE INTERACTION
+
+  let mouseX = 0;
+  let mouseY = 0;
+
+  container.addEventListener('pointermove',e => {
+    const rect = container.getBoundingClientRect();
+
+    mouseX = ((e.clientX-rect.left)/rect.width-.5)*.8;
+    mouseY = ((e.clientY-rect.top)/rect.height-.5)*.8;
+  });
+
+  container.addEventListener('pointerleave',() => {
+    mouseX = 0;
+    mouseY = 0;
+  });
+
+  // ANIMATION
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const t = clock.getElapsedTime();
+
+    basketball.rotation.y += .003;
+    basketball.rotation.x += .001;
+
+    basketball.position.y = Math.sin(t*1.2)*.12;
+
+    basketball.rotation.y += mouseX*.008;
+    basketball.rotation.x += mouseY*.008;
+
+    orbit.rotation.z += .002;
+    stars.rotation.y += .0002;
+
+    renderer.render(scene,camera);
+  }
+
+  animate();
+
+  // RESPONSIVE RESIZE
+
+  window.addEventListener('resize',() => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(w,h);
+  });
+
+} catch(error) {
+  console.error('3D scene could not initialize:',error);
+}
+
+/* ANIMATED STARFIELD */
+
+const canvas = document.getElementById('universe');
+const c = canvas.getContext('2d');
+
+let width,height,stars2=[];
+
+function resizeStars() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+
+  stars2 = [];
+
+  for(let i=0;i<130;i++) {
+    stars2.push({
+      x:Math.random()*width,
+      y:Math.random()*height,
+      size:Math.random()*1.5,
+      speed:Math.random()*.35+.1,
+      alpha:Math.random()
+    });
+  }
+}
+
+function drawStars() {
+  c.clearRect(0,0,width,height);
+
+  stars2.forEach(s => {
+    s.y += s.speed;
+
+    if(s.y>height) {
+      s.y=0;
+      s.x=Math.random()*width;
+    }
+
+    s.alpha += (Math.random()-.5)*.03;
+    s.alpha = Math.max(.2,Math.min(1,s.alpha));
+
+    c.fillStyle=`rgba(255,255,255,${s.alpha})`;
+    c.beginPath();
+    c.arc(s.x,s.y,s.size,0,Math.PI*2);
+    c.fill();
+  });
+
+  requestAnimationFrame(drawStars);
+}
+
+resizeStars();
+drawStars();
+
+window.addEventListener('resize',resizeStars);
+
+/* SHOOTING COMETS */
+
+function createComet() {
+  const comet=document.createElement('div');
+
+  comet.style.cssText=`
+    position:fixed;
+    width:100px;
+    height:2px;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(90deg,transparent,#fff,var(--purple));
+    top:${Math.random()*70}%;
+    left:100%;
+    transform:rotate(-35deg);
+    box-shadow:0 0 15px #a96cff;
+    animation:cometFly 1.8s linear forwards;
+  `;
+
+  document.body.appendChild(comet);
+
+  setTimeout(()=>comet.remove(),1900);
+}
+
+const cometStyle=document.createElement('style');
+cometStyle.textContent=`
+@keyframes cometFly {
+  to {transform:translate(-120vw,70vh) rotate(-35deg)}
+}`;
+document.head.appendChild(cometStyle);
+
+setInterval(createComet,4500);
+
+/* NAVIGATION */
+
+const header=document.getElementById('header');
+const nav=document.getElementById('nav');
+const menu=document.getElementById('menu');
+
+window.addEventListener('scroll',()=>{
+  header.classList.toggle('scrolled',window.scrollY>50);
+});
+
+menu.addEventListener('click',()=>{
+  const open=nav.classList.toggle('active');
+  menu.textContent=open?'✕':'☰';
+  menu.setAttribute('aria-expanded',open);
+});
+
+document.querySelectorAll('nav a').forEach(link=>{
+  link.addEventListener('click',()=>{
+    nav.classList.remove('active');
+    menu.textContent='☰';
+    menu.setAttribute('aria-expanded','false');
+  });
+});
+
+/* SCROLL REVEAL */
+
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+},{threshold:.12});
+
+document.querySelectorAll('.reveal').forEach(el=>{
+  observer.observe(el);
+});
+
+/* CHARACTER INTERACTIONS */
+
+const characterModal=document.getElementById('characterModal');
+
+document.querySelectorAll('.character').forEach(card=>{
+  card.addEventListener('click',()=>{
+    document.getElementById('modalArt').textContent=card.dataset.icon;
+    document.getElementById('modalName').textContent=card.dataset.name;
+    document.getElementById('modalDescription').textContent=card.dataset.description;
+
+    characterModal.classList.add('active');
+  });
+});
+
+function closeCharacter() {
+  characterModal.classList.remove('active');
+}
+
+document.getElementById('closeCharacter').addEventListener('click',closeCharacter);
+document.getElementById('modalDone').addEventListener('click',closeCharacter);
+
+characterModal.addEventListener('click',e=>{
+  if(e.target===characterModal) closeCharacter();
+});
+
+/* TRAILER POPUP */
+
+const trailerModal=document.getElementById('trailerModal');
+
+document.getElementById('playTrailer').addEventListener('click',()=>{
+  trailerModal.classList.add('active');
+});
+
+function closeTrailer() {
+  trailerModal.classList.remove('active');
+}
+
+document.getElementById('closeTrailer').addEventListener('click',closeTrailer);
+
+trailerModal.addEventListener('click',e=>{
+  if(e.target===trailerModal) closeTrailer();
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') {
+    closeCharacter();
+    closeTrailer();
+  }
+});
+
+/* CUSTOM CURSOR */
+
+const cursor=document.getElementById('cursor');
+const dot=document.getElementById('cursorDot');
+
+if(window.matchMedia('(pointer:fine)').matches) {
+  window.addEventListener('mousemove',e=>{
+    cursor.style.left=e.clientX+'px';
+    cursor.style.top=e.clientY+'px';
+
+    dot.style.left=e.clientX+'px';
+    dot.style.top=e.clientY+'px';
+  });
+}
+
+/* ORIGINAL SOUND EFFECT */
+
+let audioContext=null;
+let soundEnabled=false;
+
+function playSound() {
+  if(!soundEnabled) return;
+
+  if(!audioContext) {
+    audioContext=new(window.AudioContext||window.webkitAudioContext)();
+  }
+
+  if(audioContext.state==='suspended') audioContext.resume();
+
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.type='sine';
+  oscillator.frequency.setValueAtTime(420,audioContext.currentTime);
+  oscillator.frequency.exponentialRampToValueAtTime(
+    180,audioContext.currentTime+.18
+  );
+
+  gain.gain.setValueAtTime(.08,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    .001,audioContext.currentTime+.2
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime+.2);
+}
+
+const soundButton=document.getElementById('soundButton');
+
+soundButton.addEventListener('click',()=>{
+  soundEnabled=!soundEnabled;
+  soundButton.textContent=soundEnabled?'♫':'♪';
+
+  if(soundEnabled) playSound();
+});
+
+document.querySelectorAll('a,button,.character').forEach(el=>{
+  el.addEventListener('click',playSound);
+});
+
+</script>
+
+</body>
+</html>
